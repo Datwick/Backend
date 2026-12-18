@@ -6,8 +6,8 @@ services:
     container_name: lernzeit-pma
     restart: unless-stopped
     environment:
-      PMA_HOST: lernzeit-db
-      PMA_PORT: "3306"
+      PMA_HOST: ${PMA_HOST:-lernzeit-db}
+      PMA_PORT: ${PMA_PORT:-3306}
       PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI:?PMA_ABSOLUTE_URI is missing in .env}
       UPLOAD_LIMIT: 64M
       HIDE_PHP_VERSION: "true"
