@@ -1,0 +1,21 @@
+name: lernzeit-pma
+
+services:
+  pma:
+    image: phpmyadmin:5.2
+    container_name: lernzeit-pma
+    restart: unless-stopped
+    environment:
+      PMA_HOST: lernzeit-db
+      PMA_PORT: "3306"
+      PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI:?PMA_ABSOLUTE_URI is missing in .env}
+      UPLOAD_LIMIT: 64M
+      HIDE_PHP_VERSION: "true"
+    ports:
+      - "127.0.0.1:8082:80"
+    networks:
+      - lernzeit-db
+
+networks:
+  lernzeit-db:
+    external: true

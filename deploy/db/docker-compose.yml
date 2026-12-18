@@ -1,0 +1,27 @@
+name: lernzeit-db
+
+services:
+  db:
+    image: mariadb:12.3
+    container_name: lernzeit-db
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${DB_BIND_IP:?DB_BIND_IP is missing in .env}:3306:3306"
+    volumes:
+      - data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - lernzeit-db
+
+volumes:
+  data:
+
+networks:
+  lernzeit-db:
+    external: true
