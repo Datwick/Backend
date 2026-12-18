@@ -1,0 +1,10 @@
+﻿**/bin
+**/obj
+**/*.user
+**/.env
+.git
+.github
+.idea
+.vs
+.junie
+deploy
