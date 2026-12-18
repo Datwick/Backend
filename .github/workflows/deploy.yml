@@ -24,7 +24,7 @@ jobs:
 
       - name: Container neu starten
         working-directory: /opt/lernzeit/backend
-        run: docker compose up -d
+        run: docker compose up -d --force-recreate
 
       - name: Aufräumen
         run: docker image prune -f
