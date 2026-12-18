@@ -54,12 +54,12 @@ What goes where:
 
 | File | Value |
 |---|---|
-| `deploy/db/.env` | `DB_BIND_IP`: `127.0.0.1` locally, the server's VPN IP or `127.0.0.1` on a server. Never `0.0.0.0` or a public IP. |
+| `deploy/db/.env` | `DB_BIND_IP`: keep `127.0.0.1`. Only change it on a server if the database must be reachable through a VPN, then use the server's VPN IP. Never `0.0.0.0` or a public IP. |
 | `deploy/db/.env` | `MARIADB_ROOT_PASSWORD` and `MARIADB_PASSWORD`: two different passwords |
 | `deploy/backend/.env` | `AzureAd__TenantId`, `AzureAd__ClientId`, `AzureAd__Audience` from the app registration in Entra |
 | `deploy/backend/.env` | `Server=` and `Port=` in `ConnectionStrings__Default`: `lernzeit-db` and `3306` if the database runs from `deploy/db` on the same host, otherwise host and port of the database |
 | `deploy/backend/.env` | `Password=` in `ConnectionStrings__Default`: the same as `MARIADB_PASSWORD` |
-| `deploy/pma/.env` | `PMA_ABSOLUTE_URI`: `http://localhost:8082/` locally, the real URL on a server |
+| `deploy/pma/.env` | `PMA_ABSOLUTE_URI`: leave empty. phpMyAdmin detects its address by itself, also behind a reverse proxy with HTTPS. Only needed in special cases, e.g. when phpMyAdmin runs under a subpath. |
 | `deploy/pma/.env` | `PMA_HOST` and `PMA_PORT`: `lernzeit-db` and `3306` if the database runs from `deploy/db` on the same host, otherwise host and port of the database |
 
 Never commit `.env` files.
