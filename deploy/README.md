@@ -57,8 +57,10 @@ What goes where:
 | `deploy/db/.env` | `DB_BIND_IP`: `127.0.0.1` locally, the server's VPN IP or `127.0.0.1` on a server. Never `0.0.0.0` or a public IP. |
 | `deploy/db/.env` | `MARIADB_ROOT_PASSWORD` and `MARIADB_PASSWORD`: two different passwords |
 | `deploy/backend/.env` | `AzureAd__TenantId`, `AzureAd__ClientId`, `AzureAd__Audience` from the app registration in Entra |
+| `deploy/backend/.env` | `Server=` and `Port=` in `ConnectionStrings__Default`: `lernzeit-db` and `3306` if the database runs from `deploy/db` on the same host, otherwise host and port of the database |
 | `deploy/backend/.env` | `Password=` in `ConnectionStrings__Default`: the same as `MARIADB_PASSWORD` |
 | `deploy/pma/.env` | `PMA_ABSOLUTE_URI`: `http://localhost:8082/` locally, the real URL on a server |
+| `deploy/pma/.env` | `PMA_HOST` and `PMA_PORT`: `lernzeit-db` and `3306` if the database runs from `deploy/db` on the same host, otherwise host and port of the database |
 
 Never commit `.env` files.
 
@@ -70,6 +72,8 @@ docker compose -f deploy/db/docker-compose.yml ps
 ```
 
 After about 30 seconds `lernzeit-db` must show `(healthy)`.
+
+Skip this step if the database runs elsewhere. The networks from step 1 are still needed, because the Compose files use them.
 
 ## 4. Build and start the backend image
 
@@ -88,7 +92,7 @@ The backend then runs on `http://127.0.0.1:8080`.
 docker compose -f deploy/pma/docker-compose.yml up -d
 ```
 
-Available at `http://localhost:8082`. Leave the server field empty and log in as `lernzeit` or `root` with the password from `deploy/db/.env`.
+Available at `http://localhost:8082`. Leave the server field empty (it comes from `PMA_HOST`) and log in as `lernzeit` or `root` with the password from `deploy/db/.env`.
 
 ## Stopping
 
