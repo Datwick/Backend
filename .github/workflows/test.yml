@@ -1,9 +1,9 @@
-﻿name: Tests
+name: Tests
 
 on:
   pull_request:
     branches: [main]
-    workflow_dispatch:
+  workflow_dispatch:
       
 permissions:
   contents: read
@@ -23,5 +23,5 @@ jobs:
         with:
           dotnet-version: 10.0.x
           
-      - name Tests ausführen
+      - name: Tests ausführen
         run: dotnet test Lernzeit.Backend.sln
