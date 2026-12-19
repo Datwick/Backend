@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+      
+permissions:
+  contents: read
+  
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+  
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      
+      - name: .NET einrichten
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+          
+      - name: Tests ausführen
+        run: dotnet test Lernzeit.Backend.sln
