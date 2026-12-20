@@ -26,6 +26,8 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+app.UseLernzeitLogging();
+app.UseExceptionHandler();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

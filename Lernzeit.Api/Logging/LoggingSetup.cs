@@ -7,16 +7,16 @@ namespace Lernzeit.Api.Logging;
 /// </summary>
 public static class LoggingSetup
 {
-    private const string OutputTemplate = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:1j} {Properties:j} {TraceId}{NewLine}{Exception}";
+    private const string OutputTemplate = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj} {Properties:j} {TraceId}{NewLine}{Exception}";
 
     private const int RetainedDays = 14;
 
     /// <summary>
-    /// Registers Serilog as the logger of the application. The log levels com from the Serilog section
-    /// of the configuration. Every entry is writen to the file right away, so the file can be read
-    /// while the API is running. Only the files of the last RetainedDays are kept. 
+    /// Registers Serilog as the logger of the application. The log levels comes from the Serilog section
+    /// of the configuration. Every entry is written to the file right away, so the file can be read
+    /// while the API is running. Only the files of the last RetainedDays days are kept. 
     /// </summary>
-    /// <param name="services">The service of the application</param>
+    /// <param name="services">The services of the application</param>
     /// <param name="configuration">The configuration with the serilog section</param>
     /// <returns>The same services, so further calls can be chained</returns>
     public static IServiceCollection AddLernzeitLogging(this IServiceCollection services, IConfiguration configuration)
@@ -37,7 +37,7 @@ public static class LoggingSetup
 
     /// <summary>
     /// Writes one log entry per request with method, path, status code, and duration.
-    /// If the user is signed in, the entry also containss the object ID and the role of the user.
+    /// If the user is signed in, the entry also contains the object ID and the role of the user.
     /// </summary>
     /// <param name="app">The application</param>
     /// <returns>The same application, so further calls can be chained</returns>
