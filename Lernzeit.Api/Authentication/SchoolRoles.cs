@@ -1,10 +1,18 @@
 ﻿namespace Lernzeit.Api.Authentication;
 
+/// <summary>
+/// The roles of the API and how they follow from the school e-mail address.
+/// </summary>
 public static class SchoolRoles
 {
     public const string Student = "Student";
     public const string Teacher = "Teacher";
 
+    /// <summary>
+    /// Determines the role from a school e-mail address.
+    /// </summary>
+    /// <param name="email">The e-mail address from the token, may be null.</param>
+    /// <returns>Student for @students.bs-linz2.ac.at, Teacher for @bs-linz2.ac.at, otherwise null.</returns>
     public static string? FromEmail(string? email)
     {
         if(string.IsNullOrWhiteSpace(email))
@@ -12,13 +20,13 @@ public static class SchoolRoles
             return null;
         }
 
-        var adress = email.Trim().ToLowerInvariant();
-        if (adress.EndsWith("@students.bs-linz2.ac.at"))
+        var address = email.Trim().ToLowerInvariant();
+        if (address.EndsWith("@students.bs-linz2.ac.at"))
         {
             return Student;
         }
         
-        if (adress.EndsWith("@bs-linz2.ac.at"))
+        if (address.EndsWith("@bs-linz2.ac.at"))
         {
             return Teacher;
         }

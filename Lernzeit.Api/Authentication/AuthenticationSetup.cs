@@ -4,8 +4,19 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace Lernzeit.Api.Authentication;
 
+/// <summary>
+/// Sets up the login with Microsoft Entra ID and the access rules of the API.
+/// </summary>
 public static class AuthenticationSetup
 {
+    /// <summary>
+    /// Registers the token validation for the school tenant and adds a role claim based on the e-mail domain.
+    /// Every endpoint then requires the role Student or Teacher, unless it allows anonymous access.
+    /// Throws an ArgumentException if AzureAd:TenantId or AzureAd:ClientId is missing.
+    /// </summary>
+    /// <param name="services">The services of the application.</param>
+    /// <param name="configuration">The configuration with the AzureAd section.</param>
+    /// <returns>The same services, so further calls can be chained.</returns>
     public static IServiceCollection AddSchoolAuthentication(this IServiceCollection services,
         IConfiguration configuration)
     {

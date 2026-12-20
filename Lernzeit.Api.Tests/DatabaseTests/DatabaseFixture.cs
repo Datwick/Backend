@@ -5,6 +5,9 @@ using Testcontainers.MariaDb;
 
 namespace Lernzeit.Api.Tests.DatabaseTests;
 
+/// <summary>
+/// Starts one MariaDB container for all database tests and applies the scripts from database/changes.
+/// </summary>
 public class DatabaseFixture : IAsyncLifetime
 {
     private readonly MariaDbContainer _database = new MariaDbBuilder("mariadb:12.3")
@@ -17,6 +20,9 @@ public class DatabaseFixture : IAsyncLifetime
 
     public string ConnectionString => _database.GetConnectionString();
 
+    /// <summary>
+    /// Starts the container, applies the schema scripts and creates the API for the tests.
+    /// </summary>
     public async Task InitializeAsync()
     {
         await _database.StartAsync();
@@ -24,12 +30,18 @@ public class DatabaseFixture : IAsyncLifetime
         Factory = new LernzeitApiFactory { ConnectionString = ConnectionString };
     }
     
+    /// <summary>
+    /// Shuts down the API and stops the container.
+    /// </summary>
     public async Task DisposeAsync()
     {
         await Factory.DisposeAsync();
         await _database.StopAsync();
     }
 
+    /// <summary>
+    /// Deletes the rows of all tables, so every test starts with an empty database.
+    /// </summary>
     public async Task ResetAsync()
     {
         await using var connection = new MySqlConnection(ConnectionString);
@@ -44,6 +56,10 @@ public class DatabaseFixture : IAsyncLifetime
         await connection.ExecuteAsync("SET FOREIGN_KEY_CHECKS = 1");
     }
     
+    /// <summary>
+    /// Runs all .sql files from the test output folder, sorted by name.
+    /// Throws an InvalidOperationException if there are none.
+    /// </summary>
     private async Task ApplySchemaScriptsAsync()
     {
         var folder = Path.Combine(AppContext.BaseDirectory, "database");

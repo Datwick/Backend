@@ -19,7 +19,7 @@ public class AuthTests(LernzeitApiFactory factory) : IClassFixture<LernzeitApiFa
     }
 
     [Fact]
-    public async Task Me_WithStudenToken_ReturnsStudent()
+    public async Task Me_WithStudentToken_ReturnsStudent()
     {
         var client = factory.CreateClientWithToken(TestTokens.Create("Anna.Huber@students.bs-linz2.ac.at"));
         var user = await client.GetFromJsonAsync<CurrentUser>("/api/me");
@@ -30,7 +30,7 @@ public class AuthTests(LernzeitApiFactory factory) : IClassFixture<LernzeitApiFa
     }
 
     [Fact]
-    public async Task Me_WithTeacherToken_ReturnsTeaher()
+    public async Task Me_WithTeacherToken_ReturnsTeacher()
     {
         var client = factory.CreateClientWithToken(TestTokens.Create("Max.Lehrer@bs-linz2.ac.at"));
         var user = await client.GetFromJsonAsync<CurrentUser>("/api/me");

@@ -4,6 +4,9 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Lernzeit.Api.Tests.Helpers;
 
+/// <summary>
+/// Creates signed tokens for tests that look like tokens from Microsoft Entra ID.
+/// </summary>
 public static class TestTokens
 {
     public const string TenantId = "11111111-1111-1111-1111-111111111111";
@@ -12,8 +15,22 @@ public static class TestTokens
     
     public static readonly SymmetricSecurityKey SigningKey = new (Encoding.UTF8.GetBytes("lernzeit-test-signing-key-only-for-automated-tests"));
     
+    /// <summary>
+    /// Builds the issuer of a tenant the same way Microsoft Entra ID does.
+    /// </summary>
+    /// <param name="tenantId">The id of the tenant.</param>
+    /// <returns>The issuer URL of the tenant.</returns>
     public static string Issuer(string tenantId = TenantId) => $"https://login.microsoftonline.com/{tenantId}/v2.0";
 
+    /// <summary>
+    /// Creates a signed token for the given e-mail address.
+    /// </summary>
+    /// <param name="email">The e-mail address. Its domain decides the role.</param>
+    /// <param name="tenantId">The tenant that issued the token.</param>
+    /// <param name="audience">The application the token is meant for.</param>
+    /// <param name="expires">When the token expires. One hour from now if not set.</param>
+    /// <param name="userId">The value of the oid claim, or null for a token without oid.</param>
+    /// <returns>The signed token.</returns>
     public static string Create(
         string email,
         string tenantId = TenantId,
