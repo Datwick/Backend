@@ -13,6 +13,7 @@ public static class AuthenticationSetup
     /// Registers the token validation for the school tenant and adds a role claim based on the e-mail domain.
     /// Every endpoint then requires the role Student or Teacher, unless it allows anonymous access.
     /// Throws an ArgumentException if AzureAd:TenantId or AzureAd:ClientId is missing.
+    /// Logs the reason when a token is rejected.
     /// </summary>
     /// <param name="services">The services of the application.</param>
     /// <param name="configuration">The configuration with the AzureAd section.</param>
@@ -61,6 +62,18 @@ public static class AuthenticationSetup
                             identity.AddClaim(new Claim("role", role));
                         }
 
+                        return Task.CompletedTask;
+                    },
+                    OnChallenge = context =>
+                    {
+                        if (context.AuthenticateFailure is not null)
+                        {
+                            var logger = context.HttpContext.RequestServices
+                                .GetRequiredService<ILoggerFactory>()
+                                .CreateLogger(typeof(AuthenticationSetup));
+                            logger.LogWarning("Token rejected: {Reason}", context.AuthenticateFailure.Message);
+                        }
+                        
                         return Task.CompletedTask;
                     }
                 };

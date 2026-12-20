@@ -1,6 +1,7 @@
 using Lernzeit.Api.Authentication;
 using Lernzeit.Api.Repositories;
 using Lernzeit.Api.HealthChecks;
+using Lernzeit.Api.Logging;
 using MySqlConnector;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,9 +21,13 @@ builder.Services.AddSingleton(
 //Needed to combine cotroller with repository
 builder.Services.AddScoped<ClassRepository>();
 builder.Services.AddSchoolAuthentication(builder.Configuration);
+builder.Services.AddLernzeitLogging(builder.Configuration);
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+app.UseLernzeitLogging();
+app.UseExceptionHandler();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
