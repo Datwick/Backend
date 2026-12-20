@@ -1,6 +1,8 @@
 @Lernzeit.Api_HostAddress = http://localhost:5288
 
-GET {{Lernzeit.Api_HostAddress}}/weatherforecast/
+###
+
+GET {{Lernzeit.Api_HostAddress}}/api/classes
 Accept: application/json
 
 ###
