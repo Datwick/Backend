@@ -6,7 +6,7 @@ namespace Lernzeit.Api.Tests.ApiTests;
 public class HealthWithoutDatabaseTests(LernzeitApiFactory factory) : IClassFixture<LernzeitApiFactory>
 {
     [Fact]
-    public async Task Health_WithoutDatabase_ReturnsUnhealth()
+    public async Task Health_WithoutDatabase_ReturnsUnhealthy()
     {
         var response = await factory.CreateClient().GetAsync("/health");
         
