@@ -1,3 +1,4 @@
+using Lernzeit.Api.Authentication;
 using Lernzeit.Api.Repositories;
 using Lernzeit.Api.HealthChecks;
 using MySqlConnector;
@@ -18,18 +19,20 @@ builder.Services.AddSingleton(
 
 //Needed to combine cotroller with repository
 builder.Services.AddScoped<ClassRepository>();
+builder.Services.AddSchoolAuthentication(builder.Configuration);
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 }
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.Run();
