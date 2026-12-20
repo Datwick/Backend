@@ -1,0 +1,6 @@
+USE `lernzeit`;
+
+ALTER TABLE `user`
+  MODIFY `classId` VARCHAR(36) NULL,
+  ADD COLUMN `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `classId`,
+  ADD COLUMN `lastLoginAt` DATETIME NULL AFTER `createdAt`;
