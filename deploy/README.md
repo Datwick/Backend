@@ -61,6 +61,7 @@ What goes where:
 | `deploy/backend/.env` | `Password=` in `ConnectionStrings__Default`: the same as `MARIADB_PASSWORD` |
 | `deploy/pma/.env` | `PMA_ABSOLUTE_URI`: leave empty. phpMyAdmin detects its address by itself, also behind a reverse proxy with HTTPS. Only needed in special cases, e.g. when phpMyAdmin runs under a subpath. |
 | `deploy/pma/.env` | `PMA_HOST` and `PMA_PORT`: `lernzeit-db` and `3306` if the database runs from `deploy/db` on the same host, otherwise host and port of the database |
+| `deploy/backend/.env` | `Swagger__Enabled`: `true` shows Swagger UI at `/swagger` while we develop. Set it to `false` once the app goes live. |
 
 Never commit `.env` files.
 
