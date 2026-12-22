@@ -57,6 +57,7 @@ What goes where:
 | `deploy/db/.env` | `DB_BIND_IP`: keep `127.0.0.1`. Only change it on a server if the database must be reachable through a VPN, then use the server's VPN IP. Never `0.0.0.0` or a public IP. |
 | `deploy/db/.env` | `MARIADB_ROOT_PASSWORD` and `MARIADB_PASSWORD`: two different passwords |
 | `deploy/backend/.env` | `AzureAd__TenantId`, `AzureAd__ClientId`, `AzureAd__Audience` from the app registration in Entra |
+| `deploy/backend/.env` | `AzureAd__ClientSecret`: the client secret from the app registration. Without it the backend runs, but every sign-in fails. |
 | `deploy/backend/.env` | `Server=` and `Port=` in `ConnectionStrings__Default`: `lernzeit-db` and `3306` if the database runs from `deploy/db` on the same host, otherwise host and port of the database |
 | `deploy/backend/.env` | `Password=` in `ConnectionStrings__Default`: the same as `MARIADB_PASSWORD` |
 | `deploy/pma/.env` | `PMA_ABSOLUTE_URI`: leave empty. phpMyAdmin detects its address by itself, also behind a reverse proxy with HTTPS. Only needed in special cases, e.g. when phpMyAdmin runs under a subpath. |
@@ -86,6 +87,21 @@ docker compose -f deploy/backend/docker-compose.yml up -d
 ```
 
 The backend then runs on `http://127.0.0.1:8080`.
+
+### Sign-in
+
+The backend signs users in with Microsoft and keeps the session in the cookie `lernzeit-session`. The role comes from the position of the user in Microsoft Entra ID: `Schüler*in` becomes `Student`, `Lehrer*in` becomes `Teacher`, everyone else is denied.
+
+- `GET /api/auth/login` starts the sign-in, `POST /api/auth/logout` ends the session, `GET /api/me` returns the signed-in user.
+- Microsoft sends the user back to `/callback.php` on the domain of the frontend, because this address is registered in Entra. nginx on that domain must pass `/callback.php` and `/api/` to the backend, see `deploy/nginx/frontend.conf` in the frontend repository.
+- The session ends 15 minutes after the last renewal. Every request in the second half of this time renews it.
+- `deploy/backend/keys/` contains the keys that encrypt the cookie. Without this folder every deployment signs all users out. On Linux, create it before the first start and give it to the user of the container:
+
+```
+mkdir -p deploy/backend/keys
+sudo chown 1654:1654 deploy/backend/keys
+sudo chmod 700 deploy/backend/keys
+```
 
 ## 5. phpMyAdmin (optional)
 

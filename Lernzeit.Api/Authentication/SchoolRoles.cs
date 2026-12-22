@@ -1,7 +1,7 @@
 ﻿namespace Lernzeit.Api.Authentication;
 
 /// <summary>
-/// The roles of the API and how they follow from the school e-mail address.
+/// The roles of the API and how they follow from the position in Microsoft Entra ID or the school e-mail address.
 /// </summary>
 public static class SchoolRoles
 {
@@ -33,5 +33,23 @@ public static class SchoolRoles
 
         return null;
 
+    }
+    
+    /// <summary>
+    /// Determines the role from the position (jobTitle) of the user in Microsoft Entra ID.
+    /// </summary>
+    /// <param name="position">The position from Microsoft Graph, may be null.</param>
+    /// <returns>Student for "Schüler*in", Teacher for "Lehrer*in", otherwise null.</returns>
+    public static string? FromPosition(string? position)
+    {
+        switch (position?.Trim().ToLowerInvariant())
+        {
+            case "schüler*in":
+                return Student;
+            case "lehrer*in":
+                return Teacher;
+            default:
+                return null;
+        }
     }
 }
