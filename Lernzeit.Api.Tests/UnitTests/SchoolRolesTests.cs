@@ -18,6 +18,20 @@ public class SchoolRolesTests
     {
         Assert.Equal(expectedRole, SchoolRoles.FromEmail(email));
     }
+
+    [Theory]
+    [InlineData("Schüler*in", SchoolRoles.Student)]
+    [InlineData(" schüler*in", SchoolRoles.Student)]
+    [InlineData("Lehrer*in", SchoolRoles.Teacher)]
+    [InlineData("LEHRER*IN", SchoolRoles.Teacher)]
+    [InlineData("Sekreteriat", null)]
+    [InlineData("Lehrer*in im Ruhestand", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void PromPosition_WithPosition_ReturnsExpectedRoles(string? position, string? expectedRole)
+    {
+        Assert.Equal(expectedRole, SchoolRoles.FromPosition(position));
+    }
     
     
 }

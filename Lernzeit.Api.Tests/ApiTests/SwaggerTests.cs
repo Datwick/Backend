@@ -19,7 +19,7 @@ public class SwaggerTests(LernzeitApiFactory factory) : IClassFixture<LernzeitAp
     }
 
     [Fact]
-    public async Task OpenApiDocument_WhenEnabled_ReturnsDocumentWithBearerScheme()
+    public async Task FromPosition_WithPosition_ReturnsExpectedRole()
     {
         var response = await CreateClientWithSwagger().GetAsync("openapi/v1.json");
         var docuement = await response.Content.ReadAsStringAsync();
@@ -27,6 +27,16 @@ public class SwaggerTests(LernzeitApiFactory factory) : IClassFixture<LernzeitAp
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("\"/api/me\"", docuement);
         Assert.Contains("\"bearerFormat\": \"JWT\"", docuement);
+        Assert.Contains("/api/auth/login?returnUrl=/swagger/index.html", docuement);
+    }
+
+    [Fact]
+    public async Task SwaggerUI_WhenEnabled_ReturnsPage()
+    {
+        var response = await CreateClientWithSwagger().GetAsync("/swagger/index.html");
+        
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
     }
 
     [Fact]
