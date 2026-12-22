@@ -2,6 +2,7 @@ using Lernzeit.Api.Authentication;
 using Lernzeit.Api.Repositories;
 using Lernzeit.Api.HealthChecks;
 using Lernzeit.Api.Logging;
+using Lernzeit.Api.OpenApi;
 using MySqlConnector;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,7 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddLernzeitOpenApi();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 builder.Services.AddSingleton(
     new MySqlDataSource(
@@ -29,10 +30,7 @@ var app = builder.Build();
 app.UseLernzeitLogging();
 app.UseExceptionHandler();
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi().AllowAnonymous();
-}
+app.UseLernzeitOpenApi();
 
 app.UseAuthentication();
 app.UseAuthorization();
