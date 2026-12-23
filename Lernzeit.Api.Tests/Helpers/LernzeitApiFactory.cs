@@ -61,7 +61,7 @@ public class LernzeitApiFactory : WebApplicationFactory<Program>
                 {
                     Issuer = TestTokens.Issuer(),
                     AuthorizationEndpoint = FakeMicrosoft.AuthorizationEndpoint,
-                    TokenEndpoint = FakeMicrosoft.TokenEndpoint
+                    TokenEndpoint = FakeMicrosoft.TokenEndpoint, EndSessionEndpoint = FakeMicrosoft.EndSessionEndpoint
                 };
                 options.TokenValidationParameters.IssuerSigningKey = TestTokens.SigningKey;
                 options.BackchannelHttpHandler = SignInServer;

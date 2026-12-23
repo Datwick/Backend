@@ -11,6 +11,7 @@ public class SwaggerTests(LernzeitApiFactory factory) : IClassFixture<LernzeitAp
     [Theory]
     [InlineData("openapi/v1.json")]
     [InlineData("/swagger/index.html")]
+    [InlineData("/swagger/session.js")]
     public async Task Swagger_WhenDisabled_ReturnsUnauthorized(string path)
     {
         var response = await factory.CreateClient().GetAsync(path);
@@ -19,24 +20,27 @@ public class SwaggerTests(LernzeitApiFactory factory) : IClassFixture<LernzeitAp
     }
 
     [Fact]
-    public async Task FromPosition_WithPosition_ReturnsExpectedRole()
+    public async Task OpenApiDocument_WhenEnabled_ReturnsDocumentWithBearerScheme()
     {
         var response = await CreateClientWithSwagger().GetAsync("openapi/v1.json");
-        var docuement = await response.Content.ReadAsStringAsync();
+        var docuemnt = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("\"/api/me\"", docuement);
-        Assert.Contains("\"bearerFormat\": \"JWT\"", docuement);
-        Assert.Contains("/api/auth/login?returnUrl=/swagger/index.html", docuement);
+        Assert.Contains("\"/api/me\"", docuemnt);
+        Assert.Contains("\"bearerFormat\": \"JWT\"", docuemnt);
+        
     }
 
     [Fact]
-    public async Task SwaggerUI_WhenEnabled_ReturnsPage()
+    public async Task SwaggerUI_WhenEnabled_ReturnsPageWithSessionBar()
     {
-        var response = await CreateClientWithSwagger().GetAsync("/swagger/index.html");
+        var client = CreateClientWithSwagger();
+        var page = await client.GetStringAsync("/swagger/index.html");
+        var script = await client.GetAsync("/swagger/session.js");
         
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("/swagger/session.js", page);
+        Assert.Equal(HttpStatusCode.OK, script.StatusCode);
+        Assert.Equal("text/javascript", script.Content.Headers.ContentType?.MediaType);
     }
 
     [Fact]

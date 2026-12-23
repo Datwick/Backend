@@ -5,30 +5,25 @@
 /// </summary>
 public static class OpenApiSetup
 {
-    private const string SignInHint = "[Sign in with Microsoft](/api/auth/login?returnUrl=/swagger/index.html) to use the protected endpoints. The session cookie is then sent automatically.";
+    //private const string SignInHint = "[Sign in with Microsoft](/api/auth/login?returnUrl=/swagger/index.html) to use the protected endpoints. The session cookie is then sent automatically.";
     private const string DocumentPath = "/openapi/v1.json";
-
+    private const string SessionScriptPath = "/swagger/session.js";
+    
     /// <summary>
-    /// Registers the OpenAPI document, incluing the bearer token and the sign-in link for Swagger UI.
+    /// Registers the OpenAPI document, including the bearer token for Swagger UI.
     /// </summary>
     /// <param name="services">The service of the application.</param>
     /// <returns>The same services, so further calls can be chained.</returns>
     public static IServiceCollection AddLernzeitOpenApi(this IServiceCollection services)
     {
         services.AddOpenApi(options =>
-        {
-            options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
-            options.AddDocumentTransformer((document, _, _) =>
-            {
-                document.Info.Description = SignInHint;
-                return Task.CompletedTask;
-            });
-        });
+        options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
         return services;
     }
     
     /// <summary>
     /// Serves the OpenAPI document at /openapi/v1.json and Swagger UI at /swagger, both without sign-in.
+    /// The script in wwwroot/swagger adds a bar to Swagger UI that shows who is signed in and signs the user in or out.
     /// Does nothing unless the environment is Development or Swagger:Enabled is true.
     /// Must be called before UseAuthentication, so the Swagger UI files are not blocked.
     /// </summary>
@@ -42,7 +37,12 @@ public static class OpenApiSetup
         }
 
         app.MapOpenApi().AllowAnonymous();
-        app.UseSwaggerUI(options => options.SwaggerEndpoint(DocumentPath, "Lernzeit API"));
+        app.UseStaticFiles();
+        app.UseSwaggerUI(options =>
+        {
+            options.SwaggerEndpoint(DocumentPath, "Lernzeit API");
+            options.InjectJavascript(SessionScriptPath, "module");
+        });
         return app;
     }
 }

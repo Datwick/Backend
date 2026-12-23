@@ -115,6 +115,8 @@ public static class AuthenticationSetup
         options.ClientId = clientId;
         options.ClientSecret = clientSecret;
         options.ResponseType = "code";
+        options.Prompt = "select_account";
+        options.AdditionalAuthorizationParameters.Add("claims", MicrosoftSignInEvents.LoginHintRequest);
         options.CallbackPath = "/callback.php";
         options.Scope.Add("User.Read");
         options.MapInboundClaims = false;

@@ -28,7 +28,7 @@ public class SchoolRolesTests
     [InlineData("Lehrer*in im Ruhestand", null)]
     [InlineData("", null)]
     [InlineData(null, null)]
-    public void PromPosition_WithPosition_ReturnsExpectedRoles(string? position, string? expectedRole)
+    public void FromPosition_WithPosition_ReturnsExpectedRoles(string? position, string? expectedRole)
     {
         Assert.Equal(expectedRole, SchoolRoles.FromPosition(position));
     }
