@@ -31,6 +31,7 @@ public static class TestTokens
     /// <param name="expires">When the token expires. One hour from now if not set.</param>
     /// <param name="userId">The value of the oid claim, or null for a token without oid.</param>
     /// <param name="nonce">The nonce of the sign-in, or null for a token without nonce.</param>
+    /// <param name="loginHint">The value of the login_hint claim, or null for a token without it.</param>
     /// <returns>The signed token.</returns>
     public static string Create(
         string email,
@@ -38,7 +39,8 @@ public static class TestTokens
         string audience = ClientId,
         DateTime? expires = null,
         string? userId = UserId,
-        string? nonce = null)
+        string? nonce = null,
+        string? loginHint = null)
     {
         var expiresAt = expires ?? DateTime.UtcNow.AddHours(1);
         var claims = new Dictionary<string, object>
@@ -57,6 +59,11 @@ public static class TestTokens
         if(nonce is not null)
         {
             claims["nonce"] = nonce;
+        }
+
+        if (loginHint is not null)
+        {
+            claims["login_hint"] = loginHint;
         }
 
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor

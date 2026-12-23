@@ -13,10 +13,54 @@ namespace Lernzeit.Api.Authentication;
 /// <param name="logger">Logs successful, denied and failed sign-ins.</param>
 public class MicrosoftSignInEvents(ILogger<MicrosoftSignInEvents> logger) : OpenIdConnectEvents
 {
+    public const string StartPage = "index.php";
     public const string SignInPage = "/pages/login/login.php";
-    
+    public const string LoginHintRequest = """{"id_token":{"login_hint": {"essential":false}}}""";
     private const string ProfileUrl = "https://graph.microsoft.com/v1.0/me?$select=jobTitle";
 
+    /// <summary>
+    /// Runs before the browser is sent to Microsoft to sign out. Asks Microsoft to return to the callback path,
+    /// because this is the only adress registered in the app registration of the school.
+    /// The login hint tells Microsoft which account to sign out, so the user is not asked.
+    /// </summary>
+    /// <param name="context">The sign-out request to Microsoft.</param>
+    /// <returns>A completed task</returns>
+    public override Task RedirectToIdentityProviderForSignOut(RedirectContext context)
+    {
+        context.ProtocolMessage.PostLogoutRedirectUri =
+            $"{context.Request.Scheme}://{context.Request.Host}{context.Options.CallbackPath}";
+        context.ProtocolMessage.SetParameter("logout_hint", context.HttpContext.User.FindFirst("login_hint")?.Value);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Runs before the code is exchanged for the tokens. Asks for the login hint in the ID token, which is needed for the sign-out
+    /// </summary>
+    /// <param name="context">The token request to Microsoft.</param>
+    /// <returns>A completed task</returns>
+    public override Task AuthorizationCodeReceived(AuthorizationCodeReceivedContext context)
+    {
+        context.TokenEndpointRequest?.SetParameter("claims", LoginHintRequest);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Runs for every request to the callback path. Microsoft returns from a sign-in with POST and
+    /// from a sign-out with GET.
+    /// After a sign-out, sends the user to the page choosen at the logout, or to the start of the page.
+    /// </summary>
+    /// <param name="context">The request from Microsoft.</param>
+    /// <returns>A completed Task.</returns>
+    public override Task MessageReceived(MessageReceivedContext context)
+    {
+        if (HttpMethods.IsGet(context.Request.Method))
+        {
+            context.Response.Redirect(context.Properties?.RedirectUri ?? StartPage);
+            context.HandleResponse();
+        }
+        
+        return Task.CompletedTask;
+    }
     /// <summary>
     /// Runs after the ID token has been checked. Adds the role claim, or denies the sign-in
     /// if the position of the user has no role.

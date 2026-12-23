@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Lernzeit.Api.Tests.ApiTests;
@@ -42,6 +43,17 @@ public class LoginTests : IDisposable
             .ToDictionary(entry => entry.Key, entry => entry.Value.ToString());
     }
 
+    private async Task<Dictionary<string, string>> StartLogoutAsync(string path = "/api/auth/logout")
+    {
+        var response = await _client.PostAsync(path, null);
+        var location = response.Headers.Location!;
+        
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(FakeMicrosoft.EndSessionEndpoint, location.GetLeftPart(UriPartial.Path));
+        
+        return QueryHelpers.ParseQuery(location.Query).ToDictionary(entry => entry.Key, entry => entry.Value.ToString());
+    }
+    
     private Task<HttpResponseMessage> ReturnFromMicrosoftAsync(string state) => _client.PostAsync("/callback.php",
         new FormUrlEncodedContent(new Dictionary<string, string>
             {
@@ -70,6 +82,8 @@ public class LoginTests : IDisposable
         Assert.Equal("form_post", request["response_mode"]);
         Assert.Equal("S256", request["code_challenge_method"]);
         Assert.Equal("openid profile User.Read", request["scope"]);
+        Assert.Equal("selected_account", request["prompt"]);
+        Assert.Equal("""{"id_token":{"login_hint":{essential":false}}}""", request["claims"]);
     }
 
     [Theory]
@@ -88,6 +102,7 @@ public class LoginTests : IDisposable
         Assert.Equal(expectedRole, user.Role);
         Assert.Contains("client_secret=test-secret", _factory.SignInServer.LastTokenRequest);
         Assert.Contains("code_verifier=", _factory.SignInServer.LastTokenRequest);
+        Assert.Contains("login_hint", _factory.SignInServer.LastTokenRequest);
         
     }
 
@@ -165,8 +180,8 @@ public class LoginTests : IDisposable
     public async Task Callback_OpenedDirectly_ReturnsToSignInPage()
     {
         var response = await _client.GetAsync("/callback.php");
-        
-        Assert.Equal("/pages/login/login.php?error=failed", response.Headers.Location!.OriginalString);
+    
+        Assert.Equal("/index.php", response.Headers.Location!.OriginalString);
     }
 
     [Theory]
@@ -209,18 +224,36 @@ public class LoginTests : IDisposable
     public async Task Logout_WithSession_EndsSession()
     {
         await SignInAsync();
+
+        var request = await StartLogoutAsync();
         
-        var response = await _client.PostAsync("/api/auth/logout", null);
-        Assert.Equal("/index.php", response.Headers.Location!.OriginalString);
+        Assert.Equal("https://localhost/callback.php", request["post_logout_redirect_uri"]);
+        Assert.Equal("hint-of-anna", request["logout-hint"]);
         Assert.Equal(HttpStatusCode.Unauthorized, await GetMeStatusAsync());
     }
 
     [Fact]
-    public async Task Logout_WithoutSession_ReturnsStartPage()
+    public async Task Logout_WithoutLoginHint_StillSignoutAtMicrosoft()
     {
-        var response = await _client.PostAsync("/api/auth/logout", null);
+        _factory.SignInServer.LoginHint = null;
+        await SignInAsync();
         
-        Assert.Equal("/index.php", response.Headers.Location!.OriginalString);
+        var request = await StartLogoutAsync();
+        
+        Assert.DoesNotContain("logout_hint", request.Keys);
+    }
+
+    [Theory]
+    [InlineData("/api/auth/logout", "index.php")]
+    [InlineData("/api/auth/logout?returnUrl=/swagger/index.html", "/swagger/index.html")]
+    [InlineData("/api/auth/logout?returnUrl=https://evil.example", "index.php")]
+    public async Task Logout_AfterReturnFromMicrosoft_OpeonsPageofThisSite(string path, string expectedLocation)
+    {
+        var request = await StartLogoutAsync(path);
+        
+        var response = await _client.GetAsync($"/callback.php?state={Uri.EscapeDataString(request["state"])}");
+        
+        Assert.Equal(expectedLocation, response.Headers.Location!.OriginalString);
     }
     
     

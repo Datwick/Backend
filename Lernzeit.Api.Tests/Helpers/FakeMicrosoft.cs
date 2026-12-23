@@ -10,12 +10,14 @@ public class FakeMicrosoft : HttpMessageHandler
 {
     public const string AuthorizationEndpoint = "https://login.microsoftonline.com/authorize";
     public const string TokenEndpoint = "https://login.microsoftonline.com/token";
+    public const string EndSessionEndpoint = "https://login.microsoftonline.com/logout";
     
     private const string AccessToken = "graph-access-token";
 
     public string? Position { get; set; } = "Schüler*in";
     public string? UserId { get; set; } = TestTokens.UserId;
     public string? Nonce { get; set; }
+    public string? LoginHint { get; set; } = "hint-of-anna";
     public bool GraphIsDown { get; set; }
     public string? LastTokenRequest { get; private set; }
 
@@ -36,7 +38,7 @@ public class FakeMicrosoft : HttpMessageHandler
                 token_type = "Bearer",
                 expires_in = 3600,
                 access_token = AccessToken,
-                id_token = TestTokens.Create("Anna.Huber@students.bs-linz2.ac.at", userId: UserId, nonce: Nonce)
+                id_token = TestTokens.Create("Anna.Huber@students.bs-linz2.ac.at", userId: UserId, nonce: Nonce, loginHint: LoginHint)
 
             });
         }
