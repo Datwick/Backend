@@ -12,8 +12,8 @@ function signin(){
 function singout(){
     const form = document.createElement('form');
     form.method = "post";
-    form.action = "/api/auth/logout=returnUrl=/swagger/index.html";
-    document.append(form);
+    form.action = "/api/auth/logout?returnUrl=/swagger/index.html";
+    document.body.append(form);
     form.submit();
 }
 
@@ -23,7 +23,7 @@ async function showSession() {
     
     const text = document.createElement("p");
     text.style.margin = "0";
-    text.textContent = user ? `Signed in as ${user.name}` : "Not signed in";
+    text.textContent = user ? `Signed in as ${user.name} (${user.role})` : "Not signed in";
     
     const button = document.createElement("button");
     button.className = "btn execute";

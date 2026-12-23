@@ -13,9 +13,9 @@ namespace Lernzeit.Api.Authentication;
 /// <param name="logger">Logs successful, denied and failed sign-ins.</param>
 public class MicrosoftSignInEvents(ILogger<MicrosoftSignInEvents> logger) : OpenIdConnectEvents
 {
-    public const string StartPage = "index.php";
+    public const string StartPage = "/index.php";
     public const string SignInPage = "/pages/login/login.php";
-    public const string LoginHintRequest = """{"id_token":{"login_hint": {"essential":false}}}""";
+    public const string LoginHintRequest = """{"id_token":{"login_hint":{"essential":false}}}""";
     private const string ProfileUrl = "https://graph.microsoft.com/v1.0/me?$select=jobTitle";
 
     /// <summary>

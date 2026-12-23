@@ -82,8 +82,8 @@ public class LoginTests : IDisposable
         Assert.Equal("form_post", request["response_mode"]);
         Assert.Equal("S256", request["code_challenge_method"]);
         Assert.Equal("openid profile User.Read", request["scope"]);
-        Assert.Equal("selected_account", request["prompt"]);
-        Assert.Equal("""{"id_token":{"login_hint":{essential":false}}}""", request["claims"]);
+        Assert.Equal("select_account", request["prompt"]);
+        Assert.Equal("""{"id_token":{"login_hint":{"essential":false}}}""", request["claims"]);
     }
 
     [Theory]
@@ -228,7 +228,7 @@ public class LoginTests : IDisposable
         var request = await StartLogoutAsync();
         
         Assert.Equal("https://localhost/callback.php", request["post_logout_redirect_uri"]);
-        Assert.Equal("hint-of-anna", request["logout-hint"]);
+        Assert.Equal("hint-of-anna", request["logout_hint"]);
         Assert.Equal(HttpStatusCode.Unauthorized, await GetMeStatusAsync());
     }
 
@@ -244,9 +244,9 @@ public class LoginTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/api/auth/logout", "index.php")]
+    [InlineData("/api/auth/logout", "/index.php")]
     [InlineData("/api/auth/logout?returnUrl=/swagger/index.html", "/swagger/index.html")]
-    [InlineData("/api/auth/logout?returnUrl=https://evil.example", "index.php")]
+    [InlineData("/api/auth/logout?returnUrl=https://evil.example", "/index.php")]
     public async Task Logout_AfterReturnFromMicrosoft_OpeonsPageofThisSite(string path, string expectedLocation)
     {
         var request = await StartLogoutAsync(path);

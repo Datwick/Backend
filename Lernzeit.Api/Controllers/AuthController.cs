@@ -20,6 +20,7 @@ public class AuthController : ControllerBase
     /// </summary>
     /// <param name="returnUrl">The page to open after the sign-in. Only pages of this site are allowed, otherwise the start page is used</param>
     /// <returns>A redirect to Microsoft</returns>
+    [HttpGet("login")]
     public IActionResult Login(string? returnUrl = null)
     {
         return Challenge(CreateProperties(returnUrl), OpenIdConnectDefaults.AuthenticationScheme);
@@ -30,6 +31,7 @@ public class AuthController : ControllerBase
     /// </summary>
     /// <param name="returnUrl">The page to open after the sign-out. Only pages of this site are allowed, otherwise the start page is used</param>
     /// <returns>A redirect to Microsoft</returns>
+    [HttpPost("logout")]
     public IActionResult Logout(string? returnUrl = null)
     {
         return SignOut(CreateProperties(returnUrl), CookieAuthenticationDefaults.AuthenticationScheme,

@@ -41,7 +41,7 @@ public static class OpenApiSetup
         app.UseSwaggerUI(options =>
         {
             options.SwaggerEndpoint(DocumentPath, "Lernzeit API");
-            options.InjectJavascript(SessionScriptPath, "moduke");
+            options.InjectJavascript(SessionScriptPath, "module");
         });
         return app;
     }
