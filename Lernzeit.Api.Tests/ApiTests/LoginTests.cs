@@ -88,7 +88,7 @@ public class LoginTests : IDisposable
 
     [Theory]
     [InlineData("Schüler*in", "Student")]
-    [InlineData("Lehrer*in", "Teacher")]
+    [InlineData("Lehrkraft", "Teacher")]
     public async Task Login_WithKnownPosition_StartsSessionWithRole(string position, string expectedRole)
     {
         _factory.SignInServer.Position = position;

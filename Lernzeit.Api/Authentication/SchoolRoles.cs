@@ -39,14 +39,14 @@ public static class SchoolRoles
     /// Determines the role from the position (jobTitle) of the user in Microsoft Entra ID.
     /// </summary>
     /// <param name="position">The position from Microsoft Graph, may be null.</param>
-    /// <returns>Student for "Schüler*in", Teacher for "Lehrer*in", otherwise null.</returns>
+    /// <returns>Student for "Schüler*in", Teacher for "Lehrkraft", otherwise null.</returns>
     public static string? FromPosition(string? position)
     {
         switch (position?.Trim().ToLowerInvariant())
         {
             case "schüler*in":
                 return Student;
-            case "lehrer*in":
+            case "lehrkraft":
                 return Teacher;
             default:
                 return null;
