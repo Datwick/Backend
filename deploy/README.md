@@ -90,7 +90,7 @@ The backend then runs on `http://127.0.0.1:8080`.
 
 ### Sign-in
 
-The backend signs users in with Microsoft and keeps the session in the cookie `lernzeit-session`. The role comes from the position of the user in Microsoft Entra ID: `Schüler*in` becomes `Student`, `Lehrer*in` becomes `Teacher`, everyone else is denied.
+The backend signs users in with Microsoft and keeps the session in the cookie `lernzeit-session`. The role comes from the position of the user in Microsoft Entra ID: `Schüler*in` becomes `Student`, `Lehrkraft` becomes `Teacher`, everyone else is denied.
 
 - `GET /api/auth/login` starts the sign-in, `POST /api/auth/logout` ends the session and signs the user out at Microsoft, `GET /api/me` returns the signed-in user.
 - Microsoft sends the user back to `/callback.php` on the domain of the frontend, because this address is registered in Entra. nginx on that domain must pass `/callback.php` and `/api/` to the backend, see `deploy/nginx/frontend.conf` in the frontend repository.
